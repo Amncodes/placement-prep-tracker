@@ -1,36 +1,42 @@
+
 package com.placementtracker.entity;
 
-import jakarta.persistence.Entity;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.FutureOrPresent;
 
-import jakarta.persistence.Id;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Column;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import jakarta.persistence.PrePersist;
 
-@Entity // It tells JPA that this Java class represents a database entity
-        // Hibernate will use it to map the class to a database table.
-        // entity needs primary key,so we will add @id
+@Entity
+@Table(name = "study_task")
 public class StudyTask {
-    @Id // primary key for the entity
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // use database id generation
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotBlank(message = "Title cannot be empty")
+    @Size(max = 150, message = "Title cannot exceed 150 characters")
     @Column(nullable = false, length = 150)
     private String title;
+
+    @NotBlank(message = "Topic cannot be empty")
+    @Size(max = 100, message = "Topic cannot exceed 100 characters")
     @Column(length = 100)
     private String topic;
+
+    @NotNull(message = "Due date cannot be null")
+    @FutureOrPresent(message = "Due date cannot be in the past")
     private LocalDate dueDate;
+
     @Column(nullable = false)
     private boolean completed = false;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
-
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now();
-    }
 
     public StudyTask() {
     }
@@ -39,28 +45,25 @@ public class StudyTask {
         this.title = title;
         this.topic = topic;
         this.dueDate = dueDate;
-
     }
 
-    // getters and setters
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
+
+    // Getters
+
+    public Long getId() {
+        return id;
+    }
+
     public String getTitle() {
         return title;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
     public String getTopic() {
         return topic;
-    }
-
-    public void setTopic(String topic) {
-        this.topic = topic;
-    }
-
-    public void setDueDate(LocalDate dueDate) {
-        this.dueDate = dueDate;
     }
 
     public LocalDate getDueDate() {
@@ -71,23 +74,25 @@ public class StudyTask {
         return completed;
     }
 
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    // Setters
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setTopic(String topic) {
+        this.topic = topic;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
     public void setCompleted(boolean completed) {
         this.completed = completed;
     }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
 }
-
-// When a new StudyTask object is saved for the first time:
-// 1. Hibernate prepares to insert the record.
-// 2. @PrePersist triggers.
-// 3. onCreate() executes.
-// 4. createdAt receives the current date and time.
-// 5. Hibernate inserts the record into PostgreSQL.
